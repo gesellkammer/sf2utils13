@@ -8,10 +8,8 @@ import sys
 import wave
 from collections import namedtuple
 
-from riffparser import RiffParser, ensure_chunk_size, from_cstr
+from sf2utils.riffparser import RiffParser, ensure_chunk_size, from_cstr
 
-__all__ = ['sf2_parse']
-__version__ = 0.9
 __date__ = '2016-01-07'
 __updated__ = '2016-01-07'
 __author__ = 'olivier@pcedev.com'
@@ -284,10 +282,6 @@ class Sf2Bag(object):
 
         self.mod_size = hydra_header[hydra_bag_name][idx + 1].mod - self.mod_idx
         self.gen_size = hydra_header[hydra_bag_name][idx + 1].gen - self.gen_idx
-
-        #  self.mod = Sf2Mod(hydra_header[hydra_mod_name][self.mod_idx])  # mod construction might have to be done in
-        # a separate step
-        #  self.gen = Sf2Gen(hydra_header[hydra_gen_name][self.gen_idx])
 
         self.mods = self.build_mods(hydra_header, hydra_mod_name)
         self.gens = self.build_gens(hydra_header, hydra_gen_name)
