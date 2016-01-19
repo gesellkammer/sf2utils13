@@ -1,3 +1,19 @@
+# sf2utils, SoundFont2 library
+# Copyright (C) 2016  Olivier Jolly
+#
+# This program is free software: you can redistribute it and/or modify
+# it under the terms of the GNU Lesser General Public License as published by
+# the Free Software Foundation, either version 3 of the License, or
+# (at your option) any later version.
+#
+# This program is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+# GNU Lesser General Public License for more details.
+#
+# You should have received a copy of the GNU Lesser General Public License
+# along with this program.  If not, see <http://www.gnu.org/licenses/>.
+
 import argparse
 import audioop
 import io
@@ -825,12 +841,12 @@ class Sf2File(RiffParser):
 
 def main(argv=None):
     program_name = os.path.basename(sys.argv[0])
-    program_version = "v0.9"
+    program_version = "v0.5"
     program_build_date = "%s" % __updated__
 
     program_version_string = '%%prog %s (%s)' % (program_version, program_build_date)
     program_longdesc = '''Parse sf2 file and display info about it'''
-    program_license = "GPL v3+ 2015 Olivier Jolly"
+    program_license = "LGPL v3+ 2016 Olivier Jolly"
 
     if argv is None:
         argv = sys.argv[1:]
@@ -840,9 +856,9 @@ def main(argv=None):
                                          description=program_license)
         parser.add_argument("-d", "--debug", dest="debug", action="store_true",
                             default=False,
-                            help="debug parsing [default: %default]")
+                            help="debug parsing [default: %(default)s]")
 
-        parser.add_argument("sf2_filename", help="input file in wav format")
+        parser.add_argument("sf2_filename", help="input file in SoundFont2 format")
 
         # process options
         opts = parser.parse_args(argv)
