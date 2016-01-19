@@ -95,7 +95,7 @@ setup(
     # $ pip install -e .[dev,test]
     extras_require={
         'dev': ['check-manifest', 'pylint'],
-        'test': ['nose'],
+        'test': ['nose2'],
     },
 
     # If there are data files included in your packages that need to be
@@ -120,5 +120,6 @@ setup(
         ],
     },
 
-    test_suite = 'nose.collector',
+    test_suite='nose2.collector.collector',
+
 )
