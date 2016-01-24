@@ -16,12 +16,14 @@
 
 import argparse
 import audioop
-import io
 import logging
-import os
-import struct
 import sys
 import wave
+
+import io
+import os
+import six as six
+import struct
 from collections import namedtuple
 
 from sf2utils.riffparser import RiffParser, ensure_chunk_size, from_cstr
@@ -151,6 +153,7 @@ class Sf2Gen(object):
     def sustain_decrease(self):
         return min(1000, self.word)
 
+    # noinspection PyTypeChecker
     def pretty_print(self, prefix=u''):
         if self.oper == self.OPER_START_ADDR_OFFSET:
             return prefix + "sample start offset {}".format(self.short)
@@ -288,6 +291,20 @@ class Sf2Mod(object):
         return self.__unicode__()
 
 
+class search_gen(object):
+    def __init__(self, tag):
+        self.tag = tag
+
+    def __call__(self, func):
+        def inner(bag):
+            try:
+                return func(bag, bag[self.tag])
+            except KeyError:
+                return None
+
+        return inner
+
+
 class Sf2Bag(object):
     def __init__(self, hydra_header, idx, parent, hydra_bag_name, hydra_mod_name, hydra_gen_name):
         bag_header = hydra_header[hydra_bag_name][idx]
@@ -309,29 +326,91 @@ class Sf2Bag(object):
                 hydra_header[hydra_mod_name][self.mod_idx:self.mod_idx + self.mod_size]]
 
     def build_gens(self, hydra_header, hydra_gen_name):
-        return [Sf2Gen(gen_header) for gen_header in
-                hydra_header[hydra_gen_name][self.gen_idx:self.gen_idx + self.gen_size]]
+        return {gen_header.oper: Sf2Gen(gen_header) for gen_header in
+                hydra_header[hydra_gen_name][self.gen_idx:self.gen_idx + self.gen_size]}
 
     @property
-    def instrument(self):
-        key_range = None
-        vel_range = None
+    def unused_gens(self):
+        result = []
+        for gen in six.itervalues(self.gens):
+            if not getattr(gen, 'consumed', False):
+                result.append(gen)
+        return result
 
-        for gen in self.gens:
-            if gen.oper == Sf2Gen.OPER_KEY_RANGE:
-                key_range = gen.amount_as_sorted_range
-            elif gen.oper == Sf2Gen.OPER_VEL_RANGE:
-                vel_range = gen.amount_as_sorted_range
-            elif gen.oper == Sf2Gen.OPER_INSTRUMENT:
-                instrument = self.parent.sf2parser.instruments[gen.word]
-                return key_range, vel_range, instrument
+    @property
+    @search_gen(Sf2Gen.OPER_INSTRUMENT)
+    def instrument(self, gen):
+        return self.parent.sf2parser.instruments[gen.word]
 
-        return None, None, None
+    @property
+    @search_gen(Sf2Gen.OPER_KEY_RANGE)
+    def key_range(self, gen):
+        return gen.amount_as_sorted_range
+
+    @property
+    @search_gen(Sf2Gen.OPER_VEL_RANGE)
+    def velocity_range(self, gen):
+        return gen.amount_as_sorted_range
+
+    @property
+    @search_gen(Sf2Gen.OPER_SAMPLE_ID)
+    def sample(self, gen):
+        return self.parent.sf2parser.samples[gen.word]
+
+    @property
+    @search_gen(Sf2Gen.OPER_SAMPLE_MODES)
+    def sample_loop(self, gen):
+        return gen.sample_loop
+
+    @property
+    @search_gen(Sf2Gen.OPER_SAMPLE_MODES)
+    def sample_loop_on_noteoff(self, gen):
+        return gen.sample_loop_on_noteoff
+
+    @property
+    def cooked_loop_start(self):
+        result = self.sample.start_loop
+
+        try:
+            result += self[Sf2Gen.OPER_START_LOOP_ADDR_OFFSET].short
+        except KeyError:
+            pass
+
+        try:
+            result += self[Sf2Gen.OPER_START_LOOP_ADDR_COARSE_OFFSET].short * 32768
+        except KeyError:
+            pass
+
+        return result
+
+    @property
+    def cooked_loop_end(self):
+        result = self.sample.end_loop
+
+        try:
+            result += self[Sf2Gen.OPER_END_LOOP_ADDR_OFFSET].short
+        except KeyError:
+            pass
+
+        try:
+            result += self[Sf2Gen.OPER_END_LOOP_ADDR_COARSE_OFFSET].short * 32768
+        except KeyError:
+            pass
+
+        return result
+
+    def __getitem__(self, item):
+        try:
+            gen = self.gens[item]
+            gen.consumed = True
+            return gen
+        except KeyError as e:
+            raise e
 
     def pretty_print(self, prefix=u''):
         return u"\n".join([prefix + self.__unicode__()] +
                           [mod.pretty_print(prefix + u'\t') for mod in self.mods] +
-                          [gen.pretty_print(prefix + u'\t') for gen in self.gens])
+                          [gen.pretty_print(prefix + u'\t') for gen in six.itervalues(self.gens)])
 
     def __unicode__(self):
         return u"Bag #{0.idx}, {0.mod_size} modulator(s) from {0.mod_idx}, " \
@@ -342,13 +421,15 @@ class Sf2Bag(object):
 
 
 class Sf2Instrument(object):
+    SENTINEL_NAME = "EOI"
+
     def __init__(self, hydra_header, idx, sf2parser):
         instrument_header = hydra_header['Inst'][idx]
 
         self.name = from_cstr(instrument_header.name)
 
         # don't process the sentinel item
-        if self.name == "EOI":
+        if self.name == self.SENTINEL_NAME:
             return
 
         self.hydra_header = hydra_header
@@ -368,8 +449,11 @@ class Sf2Instrument(object):
         return u"\n".join([prefix + self.__unicode__()] +
                           [bag.pretty_print(prefix + u'\t') for bag in self.bags if self.bags])
 
+    def is_sentinel(self):
+        return self.name == self.SENTINEL_NAME
+
     def __unicode__(self):
-        if self.name == 'EOI':
+        if self.is_sentinel():
             return u"Instrument EOI"
 
         return u"Instrument {0.name} {0.bag_size} bag(s) from {0.bag_idx}".format(self)
@@ -425,12 +509,11 @@ class Sf2Preset(object):
     def pretty_print(self, prefix=u''):
         return u"\n".join([prefix + self.__unicode__()] +
                           [bag.pretty_print(prefix + u'\t') for bag in self.bags if self.bags] +
-                          [prefix + "\tkeys: {0}\tvels: {1}\t{2}".format(key_range if key_range else "ALL",
-                                                                         vel_range if vel_range else "ALL",
-                                                                         instrument.pretty_print(
-                                                                             prefix + u'\t')
-                                                                         if instrument else "No Instrument") for
-                           key_range, vel_range, instrument in self.instruments])
+                          [prefix + "\tkeys: {0}\tvels: {1}\n{2}".format(bag.key_range or "ALL",
+                                                                         bag.velocity_range or "ALL",
+                                                                         bag.instrument.pretty_print(prefix + u'\t')
+                                                                         if bag.instrument else "No Instrument") for
+                           bag in self.bags])
 
     def __unicode__(self):
         if self.name == "EOP":
@@ -466,8 +549,8 @@ class Sf2Sample(object):
 
         self.start = sample_header.start
         self.end = sample_header.end
-        self.start_loop = sample_header.start_loop
-        self.end_loop = sample_header.end_loop
+        self.start_loop = sample_header.start_loop - self.start
+        self.end_loop = sample_header.end_loop - self.start
         self.sample_rate = sample_header.sample_rate
         self.original_pitch = sample_header.original_pitch
         self.pitch_correction = sample_header.pitch_correction
@@ -486,10 +569,10 @@ class Sf2Sample(object):
             logging.warning("Sample %s is too small (%d sample(s) while expected minimum is 48)", self.name,
                             self.end - self.start)
 
-        if self.start > self.start_loop - 7:
+        if self.start_loop < 7:
             logging.warning("Sample %s has loop starting too early", self.name)
 
-        if self.start_loop > self.end_loop - 31:
+        if self.end_loop < 31:
             logging.warning("Sample %s has loop too short", self.name)
 
         if self.end_loop > self.end - 7:
@@ -552,12 +635,12 @@ class Sf2Sample(object):
             return 3
         return 2
 
-    def export(self, filename):
+    def export(self, file):
 
         if self.smpl_offset is None:
             raise ValueError('no SMPL section found in Soundfont file, aborting sample export')
 
-        with wave.open(filename, 'w') as wav_file:
+        with wave.open(file, 'w') as wav_file:
             wav_file.setnchannels(1)
             wav_file.setsampwidth(self.sample_width)
             wav_file.setframerate(self.sample_rate)
