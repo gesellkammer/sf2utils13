@@ -331,10 +331,10 @@ class Sf2Bag(object):
 
     @property
     def unused_gens(self):
-        result = []
+        result = set()
         for gen in six.itervalues(self.gens):
             if not getattr(gen, 'consumed', False):
-                result.append(gen)
+                result.add(gen)
         return result
 
     @property
@@ -368,8 +368,51 @@ class Sf2Bag(object):
         return gen.sample_loop_on_noteoff
 
     @property
+    @search_gen(Sf2Gen.OPER_PAN)
+    def pan(self, gen):
+        return max(-0.5, min(0.5, gen.pan))
+
+    @property
+    @search_gen(Sf2Gen.OPER_REVERB_EFFECTS_SEND)
+    def reverb_send(self, gen):
+        return gen.send_amount
+
+    @property
+    @search_gen(Sf2Gen.OPER_CHORUS_EFFECTS_SEND)
+    def chorus_send(self, gen):
+        return gen.send_amount
+
+    @property
+    @search_gen(Sf2Gen.OPER_COARSE_TUNE)
+    def tuning(self, gen):
+        return gen.short
+
+    @property
+    @search_gen(Sf2Gen.OPER_FINE_TUNE)
+    def fine_tuning(self, gen):
+        return gen.short
+
+    @property
+    @search_gen(Sf2Gen.OPER_RELEASE_VOL_ENV)
+    def volume_envelope_release(self, gen):
+        return gen.cents
+
+    @property
+    @search_gen(Sf2Gen.OPER_OVERRIDING_ROOT_KEY)
+    def base_note(self, gen):
+        return gen.word
+
+    @property
+    @search_gen(Sf2Gen.OPER_INITIAL_FILTER_CUTOFF)
+    def lp_cutoff(self, gen):
+        return gen.absolute_cents
+
+    @property
     def cooked_loop_start(self):
-        result = self.sample.start_loop
+        try:
+            result = self.sample.start_loop
+        except AttributeError:
+            result = 0
 
         try:
             result += self[Sf2Gen.OPER_START_LOOP_ADDR_OFFSET].short
@@ -385,7 +428,10 @@ class Sf2Bag(object):
 
     @property
     def cooked_loop_end(self):
-        result = self.sample.end_loop
+        try:
+            result = self.sample.end_loop
+        except AttributeError:
+            result = 0
 
         try:
             result += self[Sf2Gen.OPER_END_LOOP_ADDR_OFFSET].short
@@ -963,13 +1009,8 @@ def main(argv=None):
         print(sf2.pretty_print())
 
         # pprint.pprint(sf2.samples)
-        # sf2.samples[3].export('/tmp/test.wav')
-
         # pprint.pprint(sf2.presets)
         # pprint.pprint(sf2.instruments)
-        #
-        # for instrument in sf2.instruments:
-        #     print(instrument.pretty_print())
 
     return 0
 
