@@ -12,7 +12,7 @@ Sf2Utils is installable from PyPI with a single pip command::
 
     pip install sf2utils
 
-Alternatively, GCodeSf2utils can be run directly from sources after a git pull::
+Alternatively, Sf2utils can be run directly from sources after a git pull::
 
     git clone https://gitlab.com/zeograd/sf2utils.git
     cd sf2utils && python setup.py install
