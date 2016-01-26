@@ -1,5 +1,3 @@
-import six as six
-
 from .generator import Sf2Gen
 from .modulator import Sf2Mod
 
@@ -45,7 +43,7 @@ class Sf2Bag(object):
     @property
     def unused_gens(self):
         result = set()
-        for gen in six.itervalues(self.gens):
+        for gen in self.gens.values():
             if not getattr(gen, 'consumed', False):
                 result.add(gen)
         return result
@@ -169,7 +167,7 @@ class Sf2Bag(object):
     def pretty_print(self, prefix=u''):
         return u"\n".join([prefix + self.__unicode__()] +
                           [mod.pretty_print(prefix + u'\t') for mod in self.mods] +
-                          [gen.pretty_print(prefix + u'\t') for gen in six.itervalues(self.gens)])
+                          [gen.pretty_print(prefix + u'\t') for gen in self.gens.values()])
 
     def __unicode__(self):
         return u"Bag #{0.idx}, {0.mod_size} modulator(s) from {0.mod_idx}, " \
