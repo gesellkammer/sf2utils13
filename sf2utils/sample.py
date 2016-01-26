@@ -2,6 +2,7 @@ import audioop
 import logging
 import sys
 import wave
+from contextlib import closing
 
 from .riffparser import from_cstr
 
@@ -121,7 +122,8 @@ class Sf2Sample(object):
         if self.smpl_offset is None:
             raise ValueError('no SMPL section found in Soundfont file, aborting sample export')
 
-        with wave.open(file, 'w') as wav_file:
+        # use of ''closing'' here allows the same code to be ran on python2 and python3
+        with closing(wave.open(file, 'w')) as wav_file:
             wav_file.setnchannels(1)
             wav_file.setsampwidth(self.sample_width)
             wav_file.setframerate(self.sample_rate)
