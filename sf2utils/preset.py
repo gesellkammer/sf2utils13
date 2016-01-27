@@ -50,12 +50,14 @@ class Sf2Preset(object):
 
     def pretty_print(self, prefix=u''):
         return u"\n".join([prefix + self.__unicode__()] +
-                          [bag.pretty_print(prefix + u'\t') for bag in self.bags if self.bags] +
-                          [prefix + "\tkeys: {0}\tvels: {1}\n{2}".format(bag.key_range or "ALL",
-                                                                         bag.velocity_range or "ALL",
-                                                                         bag.instrument.pretty_print(prefix + u'\t')
-                                                                         if bag.instrument else "No Instrument") for
-                           bag in self.bags])
+                          ["{bag}\n{prefix}\tkeys: {key}\tvels: {vel}\n{instrument}".format(
+                              bag=bag.pretty_print(prefix + u'\t'),
+                              prefix=prefix,
+                              key=bag.key_range or "ALL",
+                              vel=bag.velocity_range or "ALL",
+                              instrument=bag.instrument.pretty_print(
+                                  prefix + u'\t') if bag.instrument else prefix + "\tNo Instrument / Global") for bag in
+                           self.bags if self.bags])
 
     def __unicode__(self):
         if self.name == "EOP":
