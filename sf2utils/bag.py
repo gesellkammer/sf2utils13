@@ -104,6 +104,26 @@ class Sf2Bag(object):
         return gen.short
 
     @property
+    @search_gen(Sf2Gen.OPER_ATTACK_VOL_ENV)
+    def volume_envelope_attack(self, gen):
+        return gen.cents
+
+    @property
+    @search_gen(Sf2Gen.OPER_DECAY_VOL_ENV)
+    def volume_envelope_decay(self, gen):
+        return gen.cents
+
+    @property
+    @search_gen(Sf2Gen.OPER_HOLD_VOL_ENV)
+    def volume_envelope_hold(self, gen):
+        return gen.cents
+
+    @property
+    @search_gen(Sf2Gen.OPER_SUSTAIN_VOL_ENV)
+    def volume_envelope_sustain(self, gen):
+        return gen.positive_attenuation * 10.
+
+    @property
     @search_gen(Sf2Gen.OPER_RELEASE_VOL_ENV)
     def volume_envelope_release(self, gen):
         return gen.cents
