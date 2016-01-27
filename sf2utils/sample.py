@@ -34,7 +34,7 @@ class Sf2Sample(object):
         self.start_loop = sample_header.start_loop - self.start
         self.end_loop = sample_header.end_loop - self.start
         self.sample_rate = sample_header.sample_rate
-        self.original_pitch = sample_header.original_pitch
+        self.original_pitch = sample_header.original_pitch if sample_header.original_pitch <= 127 else 60
         self.pitch_correction = sample_header.pitch_correction
         self.in_rom = sample_header.sample_type & 0x8000
 
