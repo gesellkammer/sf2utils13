@@ -38,9 +38,18 @@ class Sf2Info(object):
         super(Sf2Info, self).__init__()
 
         # mandatory fields
-        self.version = raw_info[b'ifil']
-        self.sound_engine = from_cstr(raw_info[b'isng'])
-        self.bank_name = from_cstr(raw_info[b'INAM'])
+        self.version = raw_info.get(b'ifil') or '<missing info>'
+        self.sound_engine = from_cstr(raw_info.get(b'isng')) or '<missing info>'
+        self.bank_name = from_cstr(raw_info.get(b'INAM')) or '<missing info>'
+
+        if self.version is None:
+            logging.warning("Missing mandatory version info")
+
+        if self.sound_engine is None:
+            logging.warning("Missing mandatory sound engine info")
+
+        if self.bank_name is None:
+            logging.warning("Missing mandatory bank name info")
 
         # optional fields
         self.rom_name = from_cstr(raw_info.get(b'irom'))
