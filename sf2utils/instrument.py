@@ -21,7 +21,7 @@ class Sf2Instrument(object):
 
         self.bags = self.build_bags()
 
-        self.sf2parser = sf2parser
+        self.parent = sf2parser
 
     def build_bags(self):
         return [Sf2Bag(self.hydra_header, idx, self, 'Ibag', 'Imod', 'Igen') for idx in

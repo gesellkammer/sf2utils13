@@ -51,7 +51,7 @@ class Sf2Bag(object):
     @property
     @search_gen(Sf2Gen.OPER_INSTRUMENT)
     def instrument(self, gen):
-        return self.parent.sf2parser.instruments[gen.word]
+        return self.parent.parent.instruments[gen.word]
 
     @property
     @search_gen(Sf2Gen.OPER_KEY_RANGE)
@@ -66,7 +66,7 @@ class Sf2Bag(object):
     @property
     @search_gen(Sf2Gen.OPER_SAMPLE_ID)
     def sample(self, gen):
-        return self.parent.sf2parser.samples[gen.word]
+        return self.parent.parent.samples[gen.word]
 
     @property
     @search_gen(Sf2Gen.OPER_SAMPLE_MODES)
