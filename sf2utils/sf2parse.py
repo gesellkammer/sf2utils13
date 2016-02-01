@@ -307,7 +307,7 @@ def main(argv=None):
                             default=False,
                             help="debug parsing [default: %(default)s]")
 
-        parser.add_argument("sf2_filename", help="input file in SoundFont2 format")
+        parser.add_argument("sf2_filename", help="input file in SoundFont2 format", nargs="+")
 
         # process options
         opts = parser.parse_args(argv)
@@ -323,14 +323,15 @@ def main(argv=None):
     else:
         logging.root.setLevel(logging.INFO)
 
-    with open(opts.sf2_filename, "rb") as sf2_file:
-        sf2 = Sf2File(sf2_file)
+    for single_sf2_filename in opts.sf2_filename:
+        with open(single_sf2_filename, "rb") as sf2_file:
+            sf2 = Sf2File(sf2_file)
 
-        print(sf2.pretty_print())
+            print(sf2.pretty_print())
 
-        # pprint.pprint(sf2.samples)
-        # pprint.pprint(sf2.presets)
-        # pprint.pprint(sf2.instruments)
+            # pprint.pprint(sf2.samples)
+            # pprint.pprint(sf2.presets)
+            # pprint.pprint(sf2.instruments)
 
     return 0
 
