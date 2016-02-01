@@ -83,7 +83,9 @@ def from_cstr(b):
         return None
 
     result, _, _ = b.partition(b'\0')
-    return result.decode('ascii')
+
+    # latin1 is a common superset of ascii to handle strings which might err in the non ascii range
+    return result.decode('latin1', errors='replace')
 
 
 def parse_list(func):
