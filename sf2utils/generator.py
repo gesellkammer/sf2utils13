@@ -134,11 +134,11 @@ class Sf2Gen(object):
         elif self.oper == self.OPER_START_ADDR_COARSE_OFFSET:
             return prefix + "sample start offset (coarse) {}".format(self.coarse_offset)
         elif self.oper == self.OPER_MOD_LFO_TO_PITCH:
-            return prefix + "modulation LFO influence on pitch {}%".format(self.cents)
+            return prefix + "modulation LFO influence on pitch {:.4}%".format(self.cents)
         elif self.oper == self.OPER_VIB_LFO_TO_PITCH:
-            return prefix + "modulation vibrato influence on pitch {}%".format(self.cents)
+            return prefix + "modulation vibrato influence on pitch {:.4}%".format(self.cents)
         elif self.oper == self.OPER_MOD_ENV_TO_PITCH:
-            return prefix + "modulation envelope influence on pitch {}%".format(self.cents)
+            return prefix + "modulation envelope influence on pitch {:.4}%".format(self.cents)
         elif self.oper == self.OPER_INITIAL_FILTER_CUTOFF:
             return prefix + "initial LP filter cutoff {}Hz".format(self.absolute_cents)
         elif self.oper == self.OPER_INITIAL_FILTER_Q:
@@ -176,7 +176,7 @@ class Sf2Gen(object):
         elif self.oper == self.OPER_SUSTAIN_MOD_ENV:
             return prefix + "sustain modulation decrease {}%".format(self.sustain_decrease)
         elif self.oper == self.OPER_RELEASE_MOD_ENV:
-            return prefix + "release modulation envelope {}%".format(self.cents)
+            return prefix + "release modulation envelope {:.4}%".format(self.cents)
         elif self.oper == self.OPER_DELAY_VOL_ENV:
             return prefix + "delay volume envelope {:.4}s".format(self.cents)
         elif self.oper == self.OPER_ATTACK_VOL_ENV:
