@@ -293,7 +293,7 @@ def main(argv=None):
     program_version = "v0.5"
     program_build_date = "%s" % __updated__
 
-    program_version_string = '%%prog %s (%s)' % (program_version, program_build_date)
+    program_version_string = 'sf2parse %s (%s)' % (program_version, program_build_date)
     program_longdesc = '''Parse sf2 file and display info about it'''
     program_license = "LGPL v3+ 2016 Olivier Jolly"
 
@@ -306,6 +306,7 @@ def main(argv=None):
         parser.add_argument("-d", "--debug", dest="debug", action="store_true",
                             default=False,
                             help="debug parsing [default: %(default)s]")
+        parser.add_argument("-v", "--version", action="version", version=program_version_string)
 
         parser.add_argument("sf2_filename", help="input file in SoundFont2 format", nargs="+")
 
