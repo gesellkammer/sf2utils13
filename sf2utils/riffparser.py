@@ -135,6 +135,7 @@ def parse_list(func):
     return inner
 
 
+# noinspection PyPep8Naming
 class ensure_chunk_name():
     def __init__(self, name):
         self.name = name
@@ -150,6 +151,7 @@ class ensure_chunk_name():
         return inner
 
 
+# noinspection PyPep8Naming
 class ensure_chunk_size():
     def __init__(self, size):
         self.size = size

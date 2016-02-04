@@ -2,6 +2,7 @@ from .generator import Sf2Gen
 from .modulator import Sf2Mod
 
 
+# noinspection PyPep8Naming
 class search_gen(object):
     def __init__(self, tag):
         self.tag = tag
