@@ -140,6 +140,11 @@ class Sf2Bag(object):
         return gen.absolute_cents
 
     @property
+    @search_gen(Sf2Gen.OPER_SCALE_TUNING)
+    def midi_key_pitch_influence(self, gen):
+        return gen.word
+
+    @property
     def cooked_loop_start(self):
         try:
             result = self.sample.start_loop

@@ -1,3 +1,7 @@
+## [Unreleased]
+### Changed
+- added support for midi key influence to pitch generator
+
 ## [0.8.0] - 2016-02-02
 ### Added
 - tags and comment related methods in RenoiseInstrument
