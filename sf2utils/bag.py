@@ -52,7 +52,10 @@ class Sf2Bag(object):
     @property
     @search_gen(Sf2Gen.OPER_INSTRUMENT)
     def instrument(self, gen):
-        return self.parent.parent.instruments[gen.word]
+        try:
+            return self.parent.parent.instruments[gen.word]
+        except AttributeError:
+            return None
 
     @property
     @search_gen(Sf2Gen.OPER_KEY_RANGE)
