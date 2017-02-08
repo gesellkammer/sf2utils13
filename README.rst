@@ -29,7 +29,7 @@ what is understood from its parser.
 
     usage: sf2parse [-h] [-d] sf2_filename
 
-    LGPL v3+ 2016 Olivier Jolly
+    LGPL v3+ 2016-2017 Olivier Jolly
 
     positional arguments:
       sf2_filename  input file in SoundFont2 format

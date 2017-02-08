@@ -29,7 +29,7 @@ from sf2utils.riffparser import RiffParser, ensure_chunk_size, from_cstr
 from sf2utils.sample import Sf2Sample
 
 __date__ = '2016-01-07'
-__updated__ = '2016-01-25'
+__updated__ = '2017-02-08'
 __author__ = 'olivier@pcedev.com'
 
 
@@ -290,12 +290,12 @@ class Sf2File(RiffParser):
 
 def main(argv=None):
     program_name = os.path.basename(sys.argv[0])
-    program_version = "v0.5"
+    program_version = "v0.9"
     program_build_date = "%s" % __updated__
 
     program_version_string = 'sf2parse %s (%s)' % (program_version, program_build_date)
     program_longdesc = '''Parse sf2 file and display info about it'''
-    program_license = "LGPL v3+ 2016 Olivier Jolly"
+    program_license = "LGPL v3+ 2016-2017 Olivier Jolly"
 
     if argv is None:
         argv = sys.argv[1:]
