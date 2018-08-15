@@ -145,7 +145,7 @@ class Sf2Bag(object):
     @property
     @search_gen(Sf2Gen.OPER_SCALE_TUNING)
     def midi_key_pitch_influence(self, gen):
-        return gen.word
+        return gen.short
 
     @property
     def cooked_loop_start(self):
