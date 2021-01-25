@@ -49,7 +49,7 @@ There are 2 API levels, a low level and high level one.
 They both open SoundFont2 file the same way::
 
     from sf2utils.sf2parse import Sf2File
-    with open('file.sf2', 'rb') as as sf2_file:
+    with open('file.sf2', 'rb') as sf2_file:
         sf2 = Sf2File(sf2_file)
 
 Note that opening the file is up to the library user because samples
