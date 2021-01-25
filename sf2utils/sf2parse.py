@@ -261,7 +261,7 @@ class Sf2File(RiffParser):
         return self.parse_sized_array(chunk_id, self.Igen, 4, r'<HH')
 
     def parse_shdr_chunk(self, chunk_id):
-        return self.parse_sized_array(chunk_id, self.Shdr, 46, r'<20sIIIIIbBHH')
+        return self.parse_sized_array(chunk_id, self.Shdr, 46, r'<20sIIIIIBbHH')
 
     parser_map = {
         b'RIFF': RiffParser.parse_riff_chunk,
