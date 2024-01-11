@@ -19,9 +19,9 @@ class Sf2Instrument(object):
         self.bag_idx = instrument_header.bag
         self.bag_size = hydra_header['Inst'][idx + 1].bag - self.bag_idx
 
-        self.bags = self.build_bags()
-
         self.sf2parser = sf2parser
+
+        self.bags = self.build_bags()
 
     def build_bags(self):
         return [Sf2Bag(self.hydra_header, idx, self.sf2parser, 'Ibag', 'Imod', 'Igen') for idx in

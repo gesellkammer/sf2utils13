@@ -27,9 +27,9 @@ class Sf2Preset(object):
         if self.bank > 128:
             logging.warning("Bag %s has invalid bank number (%d while expected <= 128)", self.name, self.bank)
 
-        self.bags = self.build_bags()
-
         self.sf2parser = sf2parser
+
+        self.bags = self.build_bags()
 
     def build_bags(self):
         return [Sf2Bag(self.hydra_header, idx, self.sf2parser, 'Pbag', 'Pmod', 'Pgen') for idx in
