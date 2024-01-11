@@ -18,7 +18,7 @@ class search_gen(object):
 
 
 class Sf2Bag(object):
-    def __init__(self, hydra_header, idx, parent, hydra_bag_name, hydra_mod_name, hydra_gen_name):
+    def __init__(self, hydra_header, idx, sf2parser, hydra_bag_name, hydra_mod_name, hydra_gen_name):
         bag_header = hydra_header[hydra_bag_name][idx]
 
         self.idx = idx
@@ -31,7 +31,7 @@ class Sf2Bag(object):
         self.mods = self.build_mods(hydra_header, hydra_mod_name)
         self.gens = self.build_gens(hydra_header, hydra_gen_name)
 
-        self.parent = parent
+        self.sf2parser = sf2parser
 
     def build_mods(self, hydra_header, hydra_mod_name):
         return [Sf2Mod(mod_header) for mod_header in
@@ -52,10 +52,7 @@ class Sf2Bag(object):
     @property
     @search_gen(Sf2Gen.OPER_INSTRUMENT)
     def instrument(self, gen):
-        try:
-            return self.parent.parent.instruments[gen.word]
-        except AttributeError:
-            return None
+        return self.sf2parser.instruments[gen.word]
 
     @property
     @search_gen(Sf2Gen.OPER_KEY_RANGE)
@@ -70,7 +67,7 @@ class Sf2Bag(object):
     @property
     @search_gen(Sf2Gen.OPER_SAMPLE_ID)
     def sample(self, gen):
-        return self.parent.parent.samples[gen.word]
+        return self.sf2parser.samples[gen.word]
 
     @property
     @search_gen(Sf2Gen.OPER_SAMPLE_MODES)

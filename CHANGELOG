@@ -1,3 +1,9 @@
+## [1.0.0] - 2024-01-08
+### Fixed
+- unified samples and instruments retrieval from bags
+### Added
+- getters for key related attributes in presets
+
 ## [0.9.0] - 2017-02-08
 ### Changed
 - added support for midi key influence to pitch generator

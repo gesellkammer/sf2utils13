@@ -21,10 +21,10 @@ class Sf2Instrument(object):
 
         self.bags = self.build_bags()
 
-        self.parent = sf2parser
+        self.sf2parser = sf2parser
 
     def build_bags(self):
-        return [Sf2Bag(self.hydra_header, idx, self, 'Ibag', 'Imod', 'Igen') for idx in
+        return [Sf2Bag(self.hydra_header, idx, self.sf2parser, 'Ibag', 'Imod', 'Igen') for idx in
                 range(self.bag_idx, self.bag_idx + self.bag_size)]
 
     def pretty_print(self, prefix=u''):
@@ -33,6 +33,10 @@ class Sf2Instrument(object):
 
     def is_sentinel(self):
         return self.name == self.SENTINEL_NAME
+
+    @property
+    def samples(self):
+        return [] if self.is_sentinel() else [bag.sample for bag in self.bags if bag.sample is not None]
 
     def __unicode__(self):
         if self.is_sentinel():
