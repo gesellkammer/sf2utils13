@@ -1,10 +1,44 @@
-import audioop
+# import audioop
 import logging
 import sys
 import wave
 from contextlib import closing
 
 from .riffparser import from_cstr
+
+
+def byteswap_pythonic(fragment: bytes | bytearray, width: int) -> bytes:
+    """
+    Swap the byte order of audio samples (more Pythonic version).
+
+    Args:
+        fragment: bytes object containing audio data
+        width: sample width in bytes (1, 2, 4, etc.)
+
+    Returns:
+        bytes object with byte order swapped for each sample
+    """
+    if not isinstance(fragment, (bytes, bytearray)):
+        raise TypeError("fragment must be bytes or bytearray")
+
+    if width <= 0:
+        raise ValueError("width must be positive")
+
+    if len(fragment) % width != 0:
+        raise ValueError(f"fragment length {len(fragment)} is not a multiple of width {width}")
+
+    if width == 1:
+        return bytes(fragment)
+
+    result = bytearray()
+
+    # Process each sample using slicing
+    for i in range(0, len(fragment), width):
+        sample = fragment[i:i + width]
+        # Reverse the bytes in this sample
+        result.extend(sample[::-1])
+
+    return bytes(result)
 
 
 class Sf2Sample(object):
@@ -94,7 +128,8 @@ class Sf2Sample(object):
 
         # soundfont smpl samples are packed as 16bits little endian, switch order if our system is big endian
         if sys.byteorder == 'big':
-            higher_part = audioop.byteswap(higher_part, 2)
+            # higher_part = audioop.byteswap(higher_part, 2)
+            higher_part = byteswap_pythonic(higher_part, 2)
 
         # in 16bits only, return the top 16bits
         if self.sm24_offset is None:
